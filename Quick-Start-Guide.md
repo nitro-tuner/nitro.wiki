@@ -9,7 +9,7 @@ Nitro has the following prerequisites:
 * [NVIDIA CUDA toolkit](https://developer.nvidia.com/cuda-toolkit) (tested with version 7.0+).
 * Python 2.7+
 * libSVM 3.12+
-* [NVIDIA CUSP library](http://cusplibrary.github.io/)
+* (Optional, for the SpMV example) [NVIDIA CUSP library](http://cusplibrary.github.io/)
 
 ## Building the Examples
 
@@ -21,3 +21,16 @@ To build the benchmarks included in the `examples/` subdirectory, the following 
 * Add the libSVM installation directory to `$PATH` and `$LD LIBRARY PATH`.
 * Set `$CUSP PATH` to directory where CUSP library is installed.
 * Set `$SHADER MODEL` to the SM architecture of the GPU you have (eg.:35 for Tesla K20c).
+
+# System Architecture
+
+Nitro consists of two parts:
+
+* A Header-Only C++ Template Library
+* A Python-based Autotuning Interface
+
+An existing application can be integrated with Nitro by (1) specifying code variants, features and constraints within the application code using Nitro’s C++ library, (2) building a customized autotuner for the application using Nitro’s Python interface, and (3) specifying training data and (optionally) testing data. The Python interface allows users to customize various aspects of the tuning process such as toggling constraints, specifying which classifier to use, classifier properties etc.
+
+## Tuning Process
+
+Given a set of code/algorithmic variants (hereafter referred to as _code variants_), and a set of features associated with each, Nitro selects the optimal (w.r.t some metric such as performance) variant for the given input and architecture. To accomplish this, Nitro builds a classification model from user-provided training data. This classification model is then used to predict the code variant to execute. Each feature is a user-defined function that describes a characteristic of the input. For example, average out-degree of a graph or the number of rows in a matrix.
