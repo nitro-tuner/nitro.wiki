@@ -1,6 +1,6 @@
 # Introduction
 
-Nitro is an automatic performance tuning system for GPU applications. It dynamically selects the optimal algorithmic variant to execute based on characteristics of the input data set. This guide provides an overview of the framework and describes how to tune your applications using Nitro. For more details, including detailed descriptions and performance results, please refer to our [IPDPS 2014 paper](http://sauravm.net/docs/nitro_ipdps2014.pdf).
+Nitro is an automatic performance tuning system for GPU applications. It dynamically selects the optimal algorithmic variant to execute based on characteristics of the input data set. This guide provides an overview of the framework and describes how to tune your applications using Nitro. For more details on Nitro, including performance results, please refer to our [IPDPS 2014 paper](http://sauravm.net/docs/nitro_ipdps2014.pdf).
 
 # Installation
 
