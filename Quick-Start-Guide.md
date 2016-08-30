@@ -26,8 +26,8 @@ To build the benchmarks included in the `examples/` subdirectory, the following 
 
 Nitro consists of two parts:
 
-* A Header-Only C++ Template Library
-* A Python-based Autotuning Interface
+* A Header-only C++ template library
+* A Python-based autotuning interface
 
 An existing application can be integrated with Nitro by (1) specifying code variants, features and constraints within the application code using Nitro’s C++ library, (2) building a customized autotuner for the application using Nitro’s Python interface, and (3) specifying training data and (optionally) testing data. The Python interface allows users to customize various aspects of the tuning process such as toggling constraints, specifying which classifier to use, classifier properties etc.
 
