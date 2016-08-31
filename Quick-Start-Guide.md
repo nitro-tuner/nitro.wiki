@@ -34,3 +34,66 @@ An existing application can be integrated with Nitro by (1) specifying code vari
 ## Tuning Process
 
 Given a set of code/algorithmic variants (hereafter referred to as _code variants_), and a set of features associated with each, Nitro selects the optimal (w.r.t some metric such as performance) variant for the given input and architecture. To accomplish this, Nitro builds a classification model from user-provided training data. This classification model is then used to predict the code variant to execute. Each feature is a user-defined function that describes a characteristic of the input. For example, average out-degree of a graph or the number of rows in a matrix.
+
+# Tuning Applications with Nitro
+
+A Sparse-Matrix Vector Multiplication (SpMV) example application is included with this release to demonstrate how applications can be tuned using Nitro. It can be found at `examples/spmv`. The following subsections walk through the process of integrating Nitro into the C++ part of the application and then customizing the tuning process using the Python-based tuning interface.
+
+## Setting up the Context
+
+Before specifying variants and features in the target C++ application, an object of type `nitro::context` must first be created. This object sets up initial state and manages the coordination among the various code variants executing within the application.
+
+## Specifying Variants
+### Creating the `code_variant` Object
+
+Code variants are represented by the `nitro::code_variant` class, which takes the following template parameters:
+
+* **Tuning policy**: For a code variant named, say `variantX`, a class of the same name is generated automatically in the `nitro::tuning_policies` namespace in `nitro_config.h`. The class is generated according to what's specified in the `tune.py` script (described in the next section).
+
+* **Argument type tuple**: The types of the arguments of the variant must be wrapped in a `thrust::tuple` type and specified here. For example, if the variant takes argument types `(float*, float*)`, then `thrust::tuple<float*, float*>` is the argument tuple type.
+
+An example instantiation of the `code_variant` object would be:
+
+```c++
+using namespace nitro;
+
+typedef thrust::tuple<float*, float*> ArgTuple;
+code_variant<tuning_policies::test_variant, ArgTuple> v(cx, "test_variant");
+```
+
+This creates an object `v` of type `nitro::code_variant` that uses the tuning policy specified in `nitro::tuning_policies::test variant` and takes in argument types `(float*, float*)`. Note that the string specified as the second argument to the constructor must exactly match the name of the variant in the `tune.py` script.
+
+### Defining Code Variants
+
+A code variant in Nitro can take any types of arguments but must return a string representing the performance of the variant on the given input. There are two ways in which a variant can be defined:
+
+* **Create functor:** The functor must derive from `nitro::variant_type<T1, T2, ...>` where each `Ti` is an argument type of the variant. Further, it must override the function call operator taking the correct
+argument types and returning a double. In our running example, this would be `double operator()(float*, float*) { ... }`.
+
+* **Wrap function pointer:** In case the variant is defined as a function that accepts the relevant argument types and returns a string, then Nitro provides a function pointer wrapper class wrap variant that can create the correct functor type. For our example, this would be (assuming `variant1` is one of the variants defined as a function): `nitro::wrap variant<float*, float*> variant1(variant1);`.
+
+### Adding Variants
+
+Variants defined using the notation explained in the previous subsection can be added to a `code_variant` object using the `add_variant` function. It accepts a pointer to the function object representing the variant and adds it to the internal list of variants maintained by the `code_variant` object.
+
+### Executing the Variant
+
+Execution of the variant is accomplished by simply calling the `code_variant` object's function call operator with the required input arguments. Depending on the tuning context, Nitro automatically selects the correct internal variant to execute.
+
+## Specifying Input Features
+
+Input features can be specified in a way similar to variants: using either a functor, or using the wrap feature meta-function. Feature functions accept the same parameters as variants, and must return a real (double) value representing the value of the calculated feature for that input data. For example:
+
+```c++
+double feature1(float* a, float *b) {
+  ...
+  return foo;
+}
+...
+wrap_feature<float*, float*> _feature1(feature1);
+test_variant.add_input_feature(&_feature1);
+```
+
+## Specifying Constraints
+
+For certain inputs, it's possible that a variant produces wrong results, or takes unacceptably long to execute. To handle such cases, Nitro supports the specification of _constraint functions_. Constraint functions can be added to code variants using the `add_constraint` function which accepts a constraint function and the specific variant for which it is valid. Constraints are automatically evaluated by Nitro and force the computation to revert to the default variant if a constraint fails in the deployed executable. In the SpMV example, the `dia_cutoff` constraint ensures that the DIA variant doesn't execute if the constraint evaluates to `false`.
