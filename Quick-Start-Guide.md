@@ -98,11 +98,11 @@ test_variant.add_input_feature(&_feature1);
 
 For certain inputs, it's possible that a variant produces wrong results, or takes unacceptably long to execute. To handle such cases, Nitro supports the specification of _constraint functions_. Constraint functions can be added to code variants using the `add_constraint` function which accepts a constraint function and the specific variant for which it is valid. Constraints are automatically evaluated by Nitro and force the computation to revert to the default variant if a constraint fails in the deployed executable. In the SpMV example, the `dia_cutoff` constraint ensures that the DIA variant doesn't execute if the constraint evaluates to `false`.
 
-# Customizing the Autotuner
+## Customizing the Autotuner
 
 Tuning parameters may be specified using Nitro's Python interface. This includes training inputs, the machine learning algorithm, etc. For SpMV, the configuration file is `tune.py`. The final call to the `tune()` function begins the autotuning process.
 
-# Running the Autotuner
+## Running the Autotuner
 
 Running the tuning script using 
 ```
@@ -110,6 +110,6 @@ $ python tune.py
 ```
 invokes the autotuner. Training data is automatically collected, and variant selection models are placed in the `models/` subdirectory.
 
-# Application Deployment
+## Application Deployment
 
 Once the tuning process is complete, an adaptive executable named `spmv_tuned` is automatically generated, which is capable of querying the constructed model at runtime and selecting the appropriate variant to execute.
